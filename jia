@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>傲慢与偏见 · 婚恋观测试</title>
+    <style>
+        /* ===== 全局复古暖调主题 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f2ebe1;  /* 主背景：暖白 */
+            background-image: 
+                linear-gradient(145deg, #f5efe7 0%, #e5d9cc 100%);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            color: #3e3024;
+        }
+
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: #fcf8f2;  /* 卡片底色：米白 */
+            padding: 40px 35px 30px;
+            border-radius: 36px;
+            box-shadow: 0 20px 50px rgba(90, 70, 50, 0.15), 
+                        0 0 0 1px #d6c8b8 inset;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        /* 顶部装饰（保留淡雅） */
+        .top-ornament {
+            text-align: center;
+            font-size: 2rem;
+            color: #c4b2a0;
+            letter-spacing: 12px;
+            margin-top: -10px;
+            margin-bottom: 2px;
+            opacity: 0.6;
+            font-weight: normal;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: normal;
+            color: #4d3727;
+            letter-spacing: 5px;
+            margin-bottom: 2px;
+            font-family: 'Georgia', serif;
+            text-shadow: 1px 1px 0 rgba(255, 245, 235, 0.5);
+        }
+
+        h1 small {
+            display: block;
+            font-size: 0.95rem;
+            color: #9a8a7a;
+            letter-spacing: 3px;
+            margin-top: 4px;
+            font-style: italic;
+            font-weight: normal;
+            border-top: 1px dashed #d6c8b8;
+            padding-top: 10px;
+        }
+
+        /* ===== 起始界面 ===== */
+        #startScreen {
+            text-align: center;
+            padding: 30px 10px 20px;
+        }
+
+        #startScreen .welcome-text {
+            font-size: 1.2rem;
+            line-height: 2.0;
+            color: #5a4a3a;
+            margin: 25px 0 30px;
+            padding: 0 10px;
+            font-style: italic;
+            background: #f7f0e8;
+            border-radius: 60px;
+            padding: 20px 30px;
+            border: 1px solid #e3d6c8;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .btn-start {
+            padding: 16px 55px;
+            font-size: 1.25rem;
+            font-family: 'Georgia', serif;
+            background: #a68d78;
+            color: #fcf8f2;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            letter-spacing: 4px;
+            box-shadow: 0 4px 12px rgba(100, 70, 40, 0.12);
+        }
+
+        .btn-start:hover {
+            background: #8b755f;
+        }
+        .btn-start:active {
+            transform: scale(0.97);
+        }
+
+        /* ===== 题目界面 ===== */
+        #quizArea {
+            display: none;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 18px 0 12px;
+            font-size: 0.95rem;
+            color: #9a8a7a;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #ddd0c0;
+            border-radius: 10px;
+            margin: 0 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #a68d78;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .step-indicator {
+            font-style: italic;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: #fcf8f2;
+            padding: 22px 26px 18px;
+            border-radius: 28px;
+            border: 1px solid #e3d6c8;
+            box-shadow: 0 6px 18px rgba(90, 70, 50, 0.06);
+            margin: 8px 0 16px;
+            position: relative;
+            transition: border-color 0.2s;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 14px;
+            border-bottom: 1px dotted #d6c8b8;
+            padding-bottom: 10px;
+        }
+
+        .question-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #c4b2a0;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            min-width: 50px;
+        }
+
+        .question-number span {
+            font-size: 1rem;
+            font-weight: normal;
+            color: #bfaea0;
+            margin-left: 4px;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #3e3024;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        /* 装饰小图标 (更淡雅) */
+        .question-card::before {
+            content: "❧";
+            position: absolute;
+            top: -8px;
+            right: 20px;
+            font-size: 2rem;
+            color: #d6c8b8;
+            opacity: 0.3;
+            transform: rotate(10deg);
+        }
+
+        .question-card::after {
+            content: "✿";
+            position: absolute;
+            bottom: -6px;
+            left: 20px;
+            font-size: 1.6rem;
+            color: #d6c8b8;
+            opacity: 0.25;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 11px 18px;
+            border-radius: 40px;
+            background: #f5eee6;
+            font-size: 1rem;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+            border: 1px solid transparent;
+        }
+
+        .options label:hover {
+            background: #ece1d6;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 14px;
+            accent-color: #a68d78;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .options label:has(input:checked) {
+            background: #e3d4c4;
+            border-color: #c4b2a0;
+            box-shadow: 0 0 0 1px #c4b2a0 inset;
+            font-weight: 500;
+        }
+
+        .option-label {
+            font-weight: 500;
+            color: #5a4a3a;
+            margin-right: 8px;
+            min-width: 22px;
+        }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-family: 'Georgia', serif;
+            background: #a68d78;
+            color: #fcf8f2;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            letter-spacing: 2px;
+            flex: 1;
+            box-shadow: 0 4px 10px rgba(100, 70, 40, 0.10);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #8b755f;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #c4b2a0;
+        }
+
+        .btn-secondary:hover {
+            background: #b09c88;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== 结果区域 ===== */
+        .result {
+            display: none;
+            margin-top: 20px;
+            padding: 30px 28px;
+            border-radius: 28px;
+            background: #f7efe6;
+            border: 1px solid #d6c8b8;
+            box-shadow: 0 8px 24px rgba(90, 70, 50, 0.08);
+            animation: fadeUp 0.6s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result h2 {
+            font-size: 1.8rem;
+            color: #4d3727;
+            text-align: center;
+            border-bottom: 2px dotted #d6c8b8;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        .result .type {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #5a4a3a;
+            text-align: center;
+            background: #e3d4c4;
+            padding: 12px 24px;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 0 auto 16px;
+            box-shadow: inset 0 0 0 1px #d6c8b8;
+        }
+
+        .result .desc {
+            font-size: 1.05rem;
+            line-height: 1.9;
+            text-indent: 2em;
+            color: #3e3024;
+            background: #fcf8f2;
+            padding: 20px 24px;
+            border-radius: 18px;
+            margin-top: 10px;
+            box-shadow: inset 0 0 0 1px #ede3d8;
+        }
+
+        .result .desc i {
+            display: block;
+            text-align: right;
+            font-style: italic;
+            color: #9a8a7a;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            text-indent: 0;
+        }
+
+        .result .quote {
+            font-style: italic;
+            text-align: center;
+            margin-top: 18px;
+            color: #9a8a7a;
+            font-size: 1rem;
+            border-top: 1px dashed #d6c8b8;
+            padding-top: 16px;
+            letter-spacing: 1px;
+        }
+
+        .result .btn-retry {
+            margin-top: 22px;
+            background: #c4b2a0;
+            width: 60%;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 14px;
+            font-size: 1.1rem;
+            box-shadow: none;
+        }
+
+        .result .btn-retry:hover {
+            background: #b09c88;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: #b0a090;
+            border-top: 1px solid #e3d6c8;
+            padding-top: 16px;
+            letter-spacing: 2px;
+            font-style: italic;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 16px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .question-card {
+                padding: 18px 14px;
+            }
+            .question-text {
+                font-size: 1.05rem;
+            }
+            .options label {
+                font-size: 0.92rem;
+                padding: 10px 14px;
+            }
+            .btn {
+                font-size: 1rem;
+                padding: 12px 16px;
+            }
+            .result .type {
+                font-size: 1.2rem;
+                padding: 10px 16px;
+            }
+            .result .desc {
+                font-size: 0.98rem;
+                padding: 16px 18px;
+            }
+            .question-number {
+                font-size: 1.4rem;
+                min-width: 40px;
+            }
+            .btn-start {
+                padding: 14px 40px;
+                font-size: 1.1rem;
+            }
+            #startScreen .welcome-text {
+                padding: 16px 18px;
+                font-size: 1.05rem;
+            }
+        }
+
+        /* 自定义滚动 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #ede3d8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c4b2a0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b09c88;
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <div class="top-ornament">❧ ✿ ❧</div>
+    <h1>傲慢与偏见<br><small>· 你的婚恋观属于哪一位角色？</small></h1>
+
+    <!-- ===== 起始界面（无插图） ===== -->
+    <div id="startScreen">
+        <div class="welcome-text">
+            亲爱的朋友，你心中理想的婚恋观更倾向于《傲慢与偏见》中哪一对呢？<br>
+            接下来，就让我们一起来听听内心的声音吧！
+        </div>
+        <button class="btn-start" id="startBtn">✦ 准备好了，开始答题 ✦</button>
+    </div>
+
+    <!-- ===== 题目界面 ===== -->
+    <div id="quizArea">
+        <div class="progress-area">
+            <span class="step-indicator" id="stepLabel">第 1 / 16 题</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span style="font-style:italic; min-width:50px; text-align:right;" id="percentLabel">0%</span>
+        </div>
+
+        <div id="questionContainer"></div>
+
+        <div class="btn-group">
+            <button class="btn btn-secondary" id="prevBtn" disabled>⟵ 上一题</button>
+            <button class="btn" id="nextBtn">下一题 ⟶</button>
+        </div>
+    </div>
+
+    <!-- ===== 结果区域 ===== -->
+    <div class="result" id="resultArea">
+        <h2>✦ 你的婚恋人格 ✦</h2>
+        <div style="text-align: center;"><span class="type" id="resultType"></span></div>
+        <div class="desc" id="resultDesc"></div>
+        <div class="quote" id="resultQuote"></div>
+        <button class="btn btn-retry" id="retryBtn">⟳ 重新作答</button>
+    </div>
+
+    <div class="footer">—— 每一颗心，都藏着一部小说 ——</div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. 题目数据（共16题，完全保留）
+    // ============================================================
+    const questions = [
+        { text: "你的婚姻首选是什么？", options: ["财富与权力", "灵魂契合的爱情", "颜值与才华", "平淡但安稳的日子"] },
+        { text: "你接受通过“相亲”这一方式来促成婚姻吗？", options: ["完全接受", "完全不接受", "不绝对，除非对方条件好可以考虑", "不绝对，如果被逼无奈，也会接受"] },
+        { text: "和伴侣规划小长假旅行，你最先考虑哪一种？", options: ["先算好总预算，旅游虽花钱但还是要省钱", "先选两个人都感兴趣的目的地", "是否出片！让自己尽兴", "去哪都行，看对方喜欢什么，或者直接让对方选"] },
+        { text: "恋爱纪念日，以下哪种礼物组合最能戳中你？", options: ["不重要。有礼物就接受，没礼物也没关系", "一本写满共同回忆的手账", "iPhone17并顺带苹果全家桶", "想了很久的实用好物"] },
+        { text: "如果晚年退休了，你理想的婚姻生活状态首先要是什么样的？", options: ["有足够的退休金和存款，衣食无忧，生活安稳，子女省心", "彼此懂对方的心思与趣味，到老也有聊不完的新鲜话题", "参加各种活动聚会，日子过得潇洒又有面子", "一起买菜做饭、遛弯养花，平平淡淡互相陪伴着变老"] },
+        { text: "初次见面时（带有相亲性质的目的），一个人举止傲慢、言语带着优越感，但是又非常非常美/帅。后续你会怎么对待这个人？", options: ["不喜欢，但我是“忍”者神龟", "直接排除出择偶范围，第一印象往往藏着一个人的真实教养", "继续处啊，我都说了我是颜控，其他的很重要吗", "保持礼貌相处，人都有缺点"] },
+        { text: "好朋友深陷一段所有人都不看好的感情，对方风评差、没责任心，但朋友完全上头听不进劝。你怎么看？", options: ["衡量这段感情是否可以并理性分析", "极力劝朋友抽身，对朋友感到不可置信和不可理喻", "放下助人情结，尊重他人命运", "陪着朋友慢慢观察"] },
+        { text: "一段关系里，对方条件优越，但总带着优越感，不尊重你的想法和人生选择。你会？", options: ["包容，对方条件好，稍微强势点也正常", "考虑分手", "TA才不会这样，肯定是你们对TA有想法", "尝试沟通，还是要过日子的"] },
+        { text: "家人频繁催婚，并且明确反对你正在交往的对象，觉得对方配不上你。你会怎么处理？", options: ["换个家人喜欢的", "坚持自己的判断，婚姻是自己的人生，最终要为自己负责", "表面应付家人，私下该怎么谈怎么谈，自己开心最重要", "带对象多和家人接触，慢慢化解长辈的偏见和顾虑"] },
+        { text: "你很喜欢一个人，但对方总在不经意间流露出对你的职业、原生家庭的轻视。你会怎么做？", options: ["通过其他方式争取获得认可", "据理力争，我的职业和家庭轮不到TA点评", "感觉不舒服就换，情人多的是", "感到羞耻和自卑"] },
+        { text: "以下择偶条件中，你的第一优先级是？", options: ["稳定的经济基础与靠谱的家庭背景", "同频的三观认知与心动的感觉", "出众的外形与高情绪价值", "不挑，只要合适且差不多的就行"] },
+        { text: "两个追求者二选一：一个踏实靠谱，一个风流且超高颜值。你更偏向？", options: ["绝对选踏实可靠的，过日子人品才是底线，甜言蜜语不能当饭吃", "只要双方相爱，不管哪方都可以", "绝对选好看的，我是颜控", "多多相处，谨慎考虑"] },
+        { text: "你心中好的婚恋关系，必须具备哪一点？", options: ["能一起规划未来，把小家庭的日子越过越稳", "true love才是最重要、最关键的！", "能尽情享受当下，在一起每天都有新鲜感和快乐", "能互相包容，相处起来轻松自在"] },
+        { text: "身边同龄人陆续结婚，你却迟迟没遇到合适的人。你会怎么想？", options: ["抓紧时间相亲筛选，到了年纪就该成家，晚了选择面更窄", "宁缺毋滥，宁愿单身一辈子也不随便进入一段凑合的婚姻", "随缘呗，遇到喜欢的就谈，遇不到就自己玩，开心最重要", "体谅理解旁人催促，愿意接触可能合适的人"] },
+        { text: "伴侣明确指出了你身上的明显缺点，希望你能做出改变。你会？", options: ["通过调整来迎合对方", "不接受居高临下的指责，除非态度好", "爱我就要接受我的全部，改了就不是真实的我了", "慢慢试着改，也希望对方能包容我暂时做不好的地方"] },
+        { text: "你很喜欢当前的工作，但薪资不高还常加班，伴侣觉得没前途，劝你换份稳定高薪的。你会？", options: ["有道理，听TA的", "坚持自己的选择，工作的热爱和价值感比薪水重要", "我开心就好，管什么前途不前途，剩下的明天再说", "虽然舍不得，但还是会考虑TA的建议，慢慢物色新工作"] }
+    ];
+
+    // ============================================================
+    // 2. 结果映射
+    // ============================================================
+    const resultMap = {
+        A: {
+            type: "务实安稳型（夏洛特・卢卡斯式婚恋观）",
+            desc: "恭喜你！你是清醒通透的现实主义者。你清楚自己想要的归宿是什么，从不为虚无的心动与浪漫赌上自己未来安稳的生活。对你而言，婚姻的核心是靠谱的合作与可控的未来，比起跌宕的情绪起伏，清晰的权责、安稳的日子、衣食无忧的保障，才是最实在的归宿。也真心希望你可以遇见对的人！",
+            quote: "“只考虑金钱的婚姻是荒谬的，但不考虑金钱的婚姻是愚蠢的。” —— 夏洛特·卢卡斯"
+        },
+        B: {
+            type: "理想浪漫型（伊丽莎白・贝内特式婚恋观）",
+            desc: "恭喜你！你是有傲气也有底气的理想主义者。你不会被财富、门第等世俗标准绑架，既不会因对方条件优越就曲意逢迎，也不会困在固有偏见里固执己见。你在意相处时的自在舒展与精神上的彼此懂得，绝不能接受居高临下的轻视与功利化的将就；同时保有自省的清醒，愿意在看清真相后修正自己的判断。对你而言，好的感情是两个人互相欣赏、同频共振，不必讨好，也无需委屈。向前走，有爱就不怕！",
+            quote: "“只有真挚的爱情才能让我结婚，这是我坚定不移的原则。” —— 伊丽莎白·贝内特"
+        },
+        C: {
+            type: "激情体验派（莉迪亚・贝内特式婚恋观）",
+            desc: "喜欢你的敢爱敢恨！你是活在当下的体验派，喜欢把即时的快乐、新鲜感与风光感放在感情的第一位。你容易被亮眼的外表、动人的情话和浪漫的氛围吸引，享受恋爱里的炽热与张扬，很少为遥远的现实委屈当下的感受。对你而言，爱就要轰轰烈烈尽兴一场，情绪价值、仪式感和旁人的目光，远比平淡的安稳更有吸引力。你跟着直觉与心意走，不爱被条条框框束缚，爱过尽兴比稳妥结果更重要。当然，值得提醒的是，新鲜感与激情终会褪去，人品与责任心才是感情的底层保障，别让一时的上头透支了长远的生活。",
+            quote: "“我断定，像我这样的牧师，娶一个出身名门的女人，是再恰当不过的。” —— 柯林斯先生（虽非莉迪亚，但取其风趣）"
+        },
+        D: {
+            type: "细水长流派（简・贝内特式婚恋观）",
+            desc: "Hi~ (。・∀・)ノ 你是柔软善意的温和派，相信最好的婚姻藏在平淡日常的相守里。你习惯以善意、理性分析和体谅他人，遇事顾及对方的感受，甚至愿意迁就磨合，你反感激烈的冲突与拉扯。比起跌宕起伏的浪漫，你更偏爱三餐四季的安稳妥帖。你不苛求强烈的精神碰撞，只盼两个人彼此体谅、互相照应，在细水长流的日子里慢慢走下去。但要注意哦，温柔与包容的同时也要守住边界，一味的退让换不来对等的珍视，适时表达自己的诉求，才能让关系更健康。也祝你可以找到那个与你白头偕老的人！",
+            quote: "“我坚信，一个真诚的人，一定会等到属于她的幸福。” —— 简·贝内特"
+        }
+    };
+
+    // ============================================================
+    // 3. 交互逻辑
+    // ============================================================
+    let currentIndex = 0;
+    const answers = new Array(questions.length).fill(null);
+
+    const startScreen = document.getElementById('startScreen');
+    const quizArea = document.getElementById('quizArea');
+    const startBtn = document.getElementById('startBtn');
+    const container = document.getElementById('questionContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resultArea = document.getElementById('resultArea');
+    const resultType = document.getElementById('resultType');
+    const resultDesc = document.getElementById('resultDesc');
+    const resultQuote = document.getElementById('resultQuote');
+    const retryBtn = document.getElementById('retryBtn');
+    const stepLabel = document.getElementById('stepLabel');
+    const progressFill = document.getElementById('progressFill');
+    const percentLabel = document.getElementById('percentLabel');
+
+    startBtn.addEventListener('click', function() {
+        startScreen.style.display = 'none';
+        quizArea.style.display = 'block';
+        renderQuestion(0);
+    });
+
+    function renderQuestion(index) {
+        const q = questions[index];
+        const labels = ['A', 'B', 'C', 'D'];
+        let html = `<div class="question-card">`;
+        html += `<div class="question-header">`;
+        html += `<div class="question-number">${index + 1}<span>.</span></div>`;
+        html += `<div class="question-text">${q.text}</div>`;
+        html += `</div>`;
+        html += `<div class="options">`;
+        q.options.forEach((opt, i) => {
+            const letter = labels[i];
+            const checked = answers[index] === letter ? 'checked' : '';
+            html += `
+                <label>
+                    <input type="radio" name="question" value="${letter}" ${checked}>
+                    <span class="option-label">${letter}.</span> ${opt}
+                </label>
+            `;
+        });
+        html += `</div></div>`;
+        container.innerHTML = html;
+
+        const radios = container.querySelectorAll('input[type="radio"]');
+        radios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                answers[currentIndex] = this.value;
+                updateButtons();
+                if (currentIndex < questions.length - 1) {
+                    nextBtn.disabled = false;
+                } else {
+                    if (answers.every(a => a !== null)) {
+                        nextBtn.textContent = '✦ 查看结果 ✦';
+                        nextBtn.disabled = false;
+                    }
+                }
+            });
+        });
+
+        if (answers[index]) {
+            const radio = container.querySelector(`input[value="${answers[index]}"]`);
+            if (radio) radio.checked = true;
+        }
+
+        updateProgress();
+        updateButtons();
+    }
+
+    function updateProgress() {
+        const total = questions.length;
+        const answered = answers.filter(a => a !== null).length;
+        const percent = Math.round((answered / total) * 100);
+        progressFill.style.width = percent + '%';
+        percentLabel.textContent = percent + '%';
+        stepLabel.textContent = `第 ${currentIndex + 1} / ${total} 题`;
+    }
+
+    function updateButtons() {
+        prevBtn.disabled = currentIndex === 0;
+        if (currentIndex === questions.length - 1) {
+            if (answers.every(a => a !== null)) {
+                nextBtn.textContent = '✦ 查看结果 ✦';
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.textContent = '✦ 查看结果 ✦';
+                nextBtn.disabled = true;
+            }
+        } else {
+            if (answers[currentIndex] !== null) {
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = true;
+            }
+            nextBtn.textContent = '下一题 ⟶';
+        }
+    }
+
+    function goNext() {
+        if (currentIndex === questions.length - 1) {
+            if (answers.every(a => a !== null)) {
+                showResult();
+            }
+            return;
+        }
+        if (answers[currentIndex] !== null) {
+            currentIndex++;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion(currentIndex);
+        }
+    }
+
+    function showResult() {
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        answers.forEach(opt => { if (opt) counts[opt]++; });
+        let maxCount = 0;
+        let maxOption = 'A';
+        for (let key of ['A', 'B', 'C', 'D']) {
+            if (counts[key] > maxCount) {
+                maxCount = counts[key];
+                maxOption = key;
+            }
+        }
+        const result = resultMap[maxOption];
+        resultType.textContent = result.type;
+        resultDesc.innerHTML = result.desc.replace(/\n/g, '<br>');
+        resultQuote.textContent = result.quote;
+
+        quizArea.style.display = 'none';
+        resultArea.classList.add('show');
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetTest() {
+        currentIndex = 0;
+        for (let i = 0; i < answers.length; i++) answers[i] = null;
+        resultArea.classList.remove('show');
+        quizArea.style.display = 'block';
+        startScreen.style.display = 'none';
+        renderQuestion(0);
+        nextBtn.textContent = '下一题 ⟶';
+        updateButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    nextBtn.addEventListener('click', goNext);
+    prevBtn.addEventListener('click', goPrev);
+    retryBtn.addEventListener('click', resetTest);
+</script>
+</body>
+</html>
